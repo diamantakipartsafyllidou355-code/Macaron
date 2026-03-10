@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Macaron — 吃场景 User Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07070f; --s1:#0d0d1a; --s2:#131320; --s3:#191927;
+  --bd:#1e1e2e; --bd2:#272738; --bd3:#323248;
+  --txt:#e4e4f0; --muted:#6a6a90; --dim:#32324a;
+
+  --skill1:#a78bfa; --skill1-bg:rgba(167,139,250,.1);
+  --home:#f87171;   --home-bg:rgba(248,113,113,.1);
+  --dine:#34d399;   --dine-bg:rgba(52,211,153,.1);
+  --delivery:#fbbf24; --delivery-bg:rgba(251,191,36,.08);
+  --health:#38bdf8;  --health-bg:rgba(56,189,248,.1);
+  --feedback:#fb7185; --feedback-bg:rgba(251,113,133,.1);
+
+  --tool-c:#f59e0b; --tool-bg:rgba(245,158,11,.12);
+  --card-c:#a78bfa; --card-bg:rgba(167,139,250,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--txt);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:auto;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:999;opacity:.5;}
+
+/* TOP BAR */
+.topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:52px;background:rgba(7,7,15,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--bd);}
+.logo{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;letter-spacing:.04em;color:var(--txt);}
+.logo em{color:var(--skill1);font-style:normal;}
+.topbar-right{display:flex;gap:8px;align-items:center;}
+.btn{display:flex;align-items:center;gap:5px;padding:6px 13px;border-radius:7px;border:1px solid var(--bd2);background:var(--s2);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all .18s;}
+.btn:hover{color:var(--txt);border-color:var(--bd3);}
+.btn-save{background:var(--skill1);color:#0a0a18;border-color:var(--skill1);font-weight:600;}
+.btn-save:hover{opacity:.85;color:#0a0a18;}
+.tag-saved{font-size:11px;color:var(--dine);background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.25);border-radius:6px;padding:4px 10px;display:none;}
+.tag-saved.show{display:block;}
+
+/* CANVAS */
+.canvas{padding:64px 32px 100px;min-width:1280px;}
+.page-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;text-align:center;margin-bottom:4px;}
+.page-sub{font-size:12px;color:var(--muted);text-align:center;margin-bottom:48px;}
+.page-sub kbd{background:var(--s2);border:1px solid var(--bd2);border-radius:4px;padding:1px 6px;font-size:11px;font-family:monospace;color:var(--txt);}
+
+/* ROADMAP */
+.roadmap{display:flex;flex-direction:column;align-items:center;gap:0;max-width:1200px;margin:0 auto;}
+
+/* CONNECTOR */
+.arrow{display:flex;flex-direction:column;align-items:center;height:36px;}
+.arrow .line{width:1px;flex:1;background:linear-gradient(to bottom,var(--bd2),var(--dim));}
+.arrow .head{border-left:4px solid transparent;border-right:4px solid transparent;border-top:6px solid var(--dim);}
+
+/* SECTION BADGE */
+.badge{font-family:'Syne',sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;text-align:center;}
+
+/* NODE BASE */
+.node{border-radius:14px;border:1px solid var(--bd2);background:var(--s1);padding:16px 22px;cursor:pointer;transition:all .22s;position:relative;}
+.node:hover{transform:translateY(-2px);}
+.node.edit-active{outline:2px solid var(--skill1);outline-offset:3px;}
+.node-icon{font-size:20px;margin-bottom:5px;}
+.node-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:3px;}
+.node-sub{font-size:11.5px;color:var(--muted);line-height:1.55;}
+.node-tools{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;}
+.tag-tool{font-size:10px;padding:2px 7px;border-radius:4px;background:var(--tool-bg);color:var(--tool-c);font-weight:500;}
+.tag-card{font-size:10px;padding:2px 7px;border-radius:4px;background:var(--card-bg);color:var(--card-c);font-weight:500;}
+
+/* SKILL 1 */
+.node-s1{width:480px;text-align:center;border-color:rgba(167,139,250,.3);box-shadow:0 0 30px var(--skill1-bg);}
+.node-s1 .node-title{color:var(--skill1);font-size:15px;}
+.node-s1:hover{box-shadow:0 0 50px var(--skill1-bg);}
+
+/* TRIGGER */
+.node-trigger{width:300px;text-align:center;border-style:dashed;background:transparent;}
+.node-trigger .node-title{color:var(--muted);font-size:12px;}
+
+/* BRANCH COLUMNS */
+.branches{display:flex;gap:16px;align-items:flex-start;width:100%;}
+.branch-col{display:flex;flex-direction:column;align-items:center;flex:1;}
+.branch-col-2{flex:2;}
+
+/* BRANCH HEADER NODE */
+.node-branch{width:100%;text-align:center;}
+.node-home    {border-color:rgba(248,113,113,.35);box-shadow:0 0 20px var(--home-bg);}
+.node-home    .node-title{color:var(--home);}
+.node-dine    {border-color:rgba(52,211,153,.35);box-shadow:0 0 20px var(--dine-bg);}
+.node-dine    .node-title{color:var(--dine);}
+.node-delivery{border-color:rgba(251,191,36,.3);box-shadow:0 0 20px var(--delivery-bg);}
+.node-delivery .node-title{color:var(--delivery);}
+.node-health  {border-color:rgba(56,189,248,.35);box-shadow:0 0 20px var(--health-bg);}
+.node-health  .node-title{color:var(--health);}
+
+.node-home:hover    {box-shadow:0 0 38px var(--home-bg);}
+.node-dine:hover    {box-shadow:0 0 38px var(--dine-bg);}
+.node-delivery:hover{box-shadow:0 0 38px var(--delivery-bg);}
+.node-health:hover  {box-shadow:0 0 38px var(--health-bg);}
+
+/* SKILL NODES inside branches */
+.skill-chain{width:100%;display:flex;flex-direction:column;align-items:center;}
+.skill-node{width:100%;border-radius:11px;border:1px solid var(--bd);background:var(--s2);padding:13px 16px;cursor:pointer;transition:all .2s;margin-top:0;}
+.skill-node:hover{border-color:var(--bd3);background:var(--s3);}
+.skill-node.edit-active{outline:2px solid var(--skill1);outline-offset:2px;}
+.skill-num{font-family:'Syne',sans-serif;font-size:9px;font-weight:700;letter-spacing:.14em;color:var(--dim);margin-bottom:4px;}
+.skill-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--txt);margin-bottom:3px;}
+.skill-steps{margin-top:8px;display:flex;flex-direction:column;gap:4px;}
+.step{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:8px 11px;cursor:pointer;transition:border-color .18s;}
+.step:hover{border-color:var(--bd3);}
+.step.edit-active{outline:2px solid var(--skill1);outline-offset:2px;}
+.step-text{font-size:11px;color:#b8b8d0;line-height:1.45;margin-bottom:5px;}
+.step-tags{display:flex;flex-wrap:wrap;gap:3px;}
+
+/* expand toggle */
+.skill-expand{font-size:10px;color:var(--muted);margin-top:6px;cursor:pointer;text-align:center;padding:3px;border-radius:5px;transition:color .18s;}
+.skill-expand:hover{color:var(--txt);}
+.skill-steps.collapsed{display:none;}
+
+/* FEEDBACK */
+.node-feedback{width:460px;text-align:center;border-color:rgba(251,113,133,.3);box-shadow:0 0 28px var(--feedback-bg);}
+.node-feedback .node-title{color:var(--feedback);font-size:14px;}
+.node-feedback:hover{box-shadow:0 0 48px var(--feedback-bg);}
+
+/* END */
+.node-end{width:360px;text-align:center;border-color:rgba(167,139,250,.18);background:rgba(167,139,250,.03);}
+.node-end .node-title{color:var(--muted);font-size:12px;}
+
+/* BRANCH CONNECTOR SVG */
+.h-split{width:100%;position:relative;height:40px;}
+.h-split svg{width:100%;height:100%;overflow:visible;}
+.h-merge{width:100%;position:relative;height:44px;}
+.h-merge svg{width:100%;height:100%;overflow:visible;}
+
+/* POPOVER */
+.popover{position:fixed;z-index:500;background:var(--s2);border:1px solid var(--bd3);border-radius:13px;padding:15px;width:290px;box-shadow:0 20px 60px rgba(0,0,0,.65);display:none;animation:popIn .16s ease;}
+.popover.open{display:block;}
+@keyframes popIn{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}
+.pop-label{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;}
+.pop-field{width:100%;background:var(--s1);border:1px solid var(--bd2);border-radius:7px;color:var(--txt);font-family:'DM Sans',sans-serif;font-size:12.5px;padding:8px 11px;resize:vertical;margin-bottom:7px;outline:none;transition:border-color .18s;}
+.pop-field:focus{border-color:var(--skill1);}
+.pop-actions{display:flex;gap:7px;justify-content:flex-end;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--s2);border:1px solid rgba(52,211,153,.35);border-radius:9px;padding:9px 18px;font-size:13px;color:var(--dine);z-index:600;box-shadow:0 8px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s;}
+.toast.show{opacity:1;}
+
+/* LEGEND */
+.legend{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center;margin-bottom:36px;}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);}
+.leg-dot{width:8px;height:8px;border-radius:50%;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">🍬 <em>Macaron</em> — 吃场景 User Roadmap</div>
+  <div class="topbar-right">
+    <span class="tag-saved" id="savedBadge">✓ 已保存</span>
+    <button class="btn" onclick="toggleAll()">⊞ 展开/收起全部</button>
+    <button class="btn btn-save" onclick="saveAll()">↓ 保存更改</button>
+    <button class="btn" onclick="exportHTML()" style="border-color:rgba(52,211,153,.4);color:var(--dine);">⬇ 导出 HTML</button>
+  </div>
+</div>
+
+<div class="canvas">
+<div class="roadmap">
+
+  <div class="page-title">「吃」场景 User Roadmap</div>
+  <div class="page-sub">单击节点/步骤可编辑 · 双击 Skill 标题可展开步骤 · <kbd>⌘S</kbd> 保存</div>
+
+  <div class="legend">
+    <div class="leg"><div class="leg-dot" style="background:var(--skill1)"></div>全场景基础</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--home)"></div>在家吃</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--dine)"></div>在外面吃</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--delivery)"></div>点外卖</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--health)"></div>吃的好</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--tool-c)"></div>Tool Call</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--card-c)"></div>A2UI 卡片</div>
+  </div>
+
+  <!-- TRIGGER -->
+  <div style="display:flex;flex-direction:column;align-items:center">
+    <div class="badge">用户入口</div>
+    <div class="node node-trigger" onclick="editNode(this)">
+      <div class="node-icon">💬</div>
+      <div class="node-title" data-field="title">用户表达吃饭需求</div>
+      <div class="node-sub" data-field="sub">「我饿了」· 「帮我想想吃什么」· 「随便帮我决定」</div>
+    </div>
+  </div>
+
+  <div class="arrow"><div class="line"></div><div class="head"></div></div>
+
+  <!-- SKILL 1 -->
+  <div style="display:flex;flex-direction:column;align-items:center">
+    <div class="badge">Skill 1 · 全场景基础层</div>
+    <div class="node node-s1" onclick="editNode(this)">
+      <div class="node-icon">👤</div>
+      <div class="node-title" data-field="title">用户偏好档案管理</div>
+      <div class="node-sub" data-field="sub">随时可被更新 · 被所有 Skill 静默调用</div>
+      <div class="node-tools">
+        <span class="tag-tool" data-editable>retrieve_memory</span>
+        <span class="tag-tool" data-editable>last_write_memory</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;text-align:left">
+        <div class="step" onclick="editStep(this);event.stopPropagation()">
+          <div class="step-text" data-field="text">检索用户 Profile 是否存在 · 每次进入自动触发</div>
+          <div class="step-tags"><span class="tag-tool">retrieve_memory</span></div>
+        </div>
+        <div class="step" onclick="editStep(this);event.stopPropagation()">
+          <div class="step-text" data-field="text">采集基本偏好（首次引导）· 过敏源/饮食禁忌硬过滤</div>
+          <div class="step-tags"><span class="tag-tool">retrieve_memory</span></div>
+        </div>
+        <div class="step" onclick="editStep(this);event.stopPropagation()">
+          <div class="step-text" data-field="text">采集软优化项 · 健康目标 / 口味 / 价位</div>
+          <div class="step-tags"><span class="tag-tool">retrieve_memory</span></div>
+        </div>
+        <div class="step" onclick="editStep(this);event.stopPropagation()">
+          <div class="step-text" data-field="text">偏好存储、覆盖 + 更新 · 任何节点触发均可写回</div>
+          <div class="step-tags"><span class="tag-tool">last_write_memory</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPLIT to 4 branches -->
+  <div class="h-split" style="max-width:1180px">
+    <svg><line x1="50%" y1="0" x2="50%" y2="18" stroke="#272738" stroke-width="1.5"/>
+    <line x1="12%" y1="18" x2="88%" y2="18" stroke="#272738" stroke-width="1.5"/>
+    <line x1="12%" y1="18" x2="12%" y2="40" stroke="#272738" stroke-width="1.5"/>
+    <line x1="37.5%" y1="18" x2="37.5%" y2="40" stroke="#272738" stroke-width="1.5"/>
+    <line x1="63%" y1="18" x2="63%" y2="40" stroke="#272738" stroke-width="1.5"/>
+    <line x1="88%" y1="18" x2="88%" y2="40" stroke="#272738" stroke-width="1.5"/>
+    </svg>
+  </div>
+
+  <!-- 4 BRANCH COLUMNS -->
+  <div class="branches" style="max-width:1180px;align-items:flex-start">
+
+    <!-- ── 在家吃 ── -->
+    <div class="branch-col">
+      <div class="badge" style="color:var(--home)">在家吃</div>
+
+      <!-- Skill 2 -->
+      <div class="skill-chain">
+        <div class="skill-node" ondblclick="toggleSkill('s2')" onclick="editNode(this)">
+          <div class="skill-num">SKILL 2</div>
+          <div class="skill-title" data-field="title" style="color:var(--home)">在家吃</div>
+          <div class="skill-steps" id="s2">
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">了解用餐需求（首次场景采集）</div>
+              <div class="step-tags"><span class="tag-tool">retrieve_memory</span><span class="tag-card">问卷卡片</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">读取偏好历史 · 用户说想吃 XXX 或文字描述需求</div>
+              <div class="step-tags"><span class="tag-tool">retrieve_memory</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">拍照识别冰箱 / 九宫格选食材 · 两路输入合并</div>
+              <div class="step-tags"><span class="tag-tool">recognize_image</span><span class="tag-card">食材选择卡片</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">食谱推荐 · 食材不足提示跳转 Skill 3</div>
+              <div class="step-tags"><span class="tag-tool">mini app - search_recipes</span><span class="tag-tool">generate_recipe</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">用户选择食谱 · 生成烹饪教程</div>
+              <div class="step-tags"><span class="tag-tool">call_llm</span><span class="tag-card">食谱卡片</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">沉浸式烹饪 · TTS 步骤语音 · 防息屏</div>
+              <div class="step-tags"><span class="tag-tool">set_timer</span><span class="tag-card">ImmersiveCooking</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">食谱收藏 + 历史更新</div>
+              <div class="step-tags"><span class="tag-card">收藏卡片</span></div>
+            </div>
+          </div>
+          <div class="skill-expand" onclick="toggleSkill('s2');event.stopPropagation()">▾ 展开步骤</div>
+        </div>
+
+        <div class="arrow"><div class="line"></div><div class="head"></div></div>
+
+        <!-- Skill 3 -->
+        <div class="skill-node" ondblclick="toggleSkill('s3')" onclick="editNode(this)">
+          <div class="skill-num">SKILL 3 · 按需调用</div>
+          <div class="skill-title" data-field="title" style="color:var(--home)">食材采购</div>
+          <div class="skill-steps collapsed" id="s3">
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">食谱议定后生成购物清单</div>
+              <div class="step-tags"><span class="tag-card">采购清单</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">线上配送平台下单 · 自动匹配食材</div>
+              <div class="step-tags"><span class="tag-tool">Walmart / Instacart</span><span class="tag-card">Grocery 卡片</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">去超市 · 清单按货架分类排列</div>
+              <div class="step-tags"><span class="tag-card">线上购买清单小卡片</span></div>
+            </div>
+          </div>
+          <div class="skill-expand" onclick="toggleSkill('s3');event.stopPropagation()">▾ 展开步骤</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 在外面吃 ── -->
+    <div class="branch-col branch-col-2">
+      <div class="badge" style="color:var(--dine)">在外面吃</div>
+
+      <div class="skill-chain">
+        <!-- Skill 4 -->
+        <div class="skill-node" ondblclick="toggleSkill('s4')" onclick="editNode(this)">
+          <div class="skill-num">SKILL 4</div>
+          <div class="skill-title" data-field="title" style="color:var(--dine)">餐厅推荐</div>
+          <div class="skill-steps collapsed" id="s4">
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">了解用餐需求：人数 / 场合 / 位置</div>
+              <div class="step-tags"><span class="tag-tool">retrieve_memory</span><span class="tag-tool">mini app - get_restaurant_reviews</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">餐厅推荐每次 3-5 家 · 无目标餐厅时触发</div>
+              <div class="step-tags"><span class="tag-tool">YELP_SEARCH_BUSINESSES</span><span class="tag-tool">YELP_GET_BUSINESS_DETAILS</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">餐厅详情 · 评价 · AI 个性化推荐语</div>
+              <div class="step-tags"><span class="tag-tool">YELP_GET_BUSINESS_REVIEWS</span><span class="tag-card">餐厅详情卡片</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">用户选择餐厅 · 规等完成后进入订座</div>
+            </div>
+          </div>
+          <div class="skill-expand" onclick="toggleSkill('s4');event.stopPropagation()">▾ 展开步骤</div>
+        </div>
+
+        <div class="arrow"><div class="line"></div><div class="head"></div></div>
+
+        <!-- Skills 5-7 in a row -->
+        <div style="display:flex;gap:10px;width:100%">
+
+          <!-- Skill 5 -->
+          <div class="skill-chain" style="flex:1">
+            <div class="skill-node" ondblclick="toggleSkill('s5')" onclick="editNode(this)">
+              <div class="skill-num">SKILL 5</div>
+              <div class="skill-title" data-field="title" style="color:var(--dine)">订座</div>
+              <div class="skill-steps collapsed" id="s5">
+                <div class="step" onclick="editStep(this);event.stopPropagation()">
+                  <div class="step-text" data-field="text">订座（线上/电话/无需）· 自动匹配餐厅支持的订座方式</div>
+                  <div class="step-tags"><span class="tag-tool">OpenTable</span><span class="tag-tool">calendar_get</span><span class="tag-tool">calendar_insert</span><span class="tag-card">订座卡片</span></div>
+                </div>
+              </div>
+              <div class="skill-expand" onclick="toggleSkill('s5');event.stopPropagation()">▾ 展开</div>
+            </div>
+          </div>
+
+          <!-- Skill 6 -->
+          <div class="skill-chain" style="flex:1">
+            <div class="skill-node" ondblclick="toggleSkill('s6')" onclick="editNode(this)">
+              <div class="skill-num">SKILL 6</div>
+              <div class="skill-title" data-field="title" style="color:var(--dine)">市场播放 / 路线</div>
+              <div class="skill-steps collapsed" id="s6">
+                <div class="step" onclick="editStep(this);event.stopPropagation()">
+                  <div class="step-text" data-field="text">获取实时位置 · 确认后自动计算出发时间</div>
+                  <div class="step-tags"><span class="tag-tool">gmaps_compute_routes</span><span class="tag-tool">places_text_search</span><span class="tag-tool">places_details</span><span class="tag-card">内容地图组</span></div>
+                </div>
+              </div>
+              <div class="skill-expand" onclick="toggleSkill('s6');event.stopPropagation()">▾ 展开</div>
+            </div>
+          </div>
+
+          <!-- Skill 7 -->
+          <div class="skill-chain" style="flex:1">
+            <div class="skill-node" ondblclick="toggleSkill('s7')" onclick="editNode(this)">
+              <div class="skill-num">SKILL 7</div>
+              <div class="skill-title" data-field="title" style="color:var(--dine)">导航</div>
+              <div class="skill-steps collapsed" id="s7">
+                <div class="step" onclick="editStep(this);event.stopPropagation()">
+                  <div class="step-text" data-field="text">自动提醒出发 · 到达后推送提醒</div>
+                  <div class="step-tags"><span class="tag-tool">get_current_position</span><span class="tag-tool">gmaps_compute_routes</span><span class="tag-card">导航卡片</span></div>
+                </div>
+              </div>
+              <div class="skill-expand" onclick="toggleSkill('s7');event.stopPropagation()">▾ 展开</div>
+            </div>
+          </div>
+
+        </div><!-- end row 5-6-7 -->
+      </div><!-- end skill-chain dine -->
+    </div><!-- end branch-col dine -->
+
+    <!-- ── 点外卖 ── -->
+    <div class="branch-col">
+      <div class="badge" style="color:var(--delivery)">点外卖</div>
+      <div class="skill-chain">
+        <!-- Skill 10 -->
+        <div class="skill-node" ondblclick="toggleSkill('s10')" onclick="editNode(this)">
+          <div class="skill-num">SKILL 10</div>
+          <div class="skill-title" data-field="title" style="color:var(--delivery)">点外卖</div>
+          <div class="skill-steps collapsed" id="s10">
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">了解需求：地址/场景/想吃什么</div>
+              <div class="step-tags"><span class="tag-tool">retrieve_memory</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">精餐搭建 · 店铺推荐 · 过滤偏好和距离</div>
+              <div class="step-tags"><span class="tag-tool">get_current_position</span><span class="tag-tool">places_text_search</span><span class="tag-tool">places_details</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">浏览菜单 · 标注过敏原 ⚠️ · 引导选择</div>
+              <div class="step-tags"><span class="tag-card">菜单卡片</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">选步 + 下单 + 支付</div>
+              <div class="step-tags"><span class="tag-card">OrderCard</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">订单跟踪 + 到达状态更新</div>
+              <div class="step-tags"><span class="tag-card">配送进度卡</span></div>
+            </div>
+          </div>
+          <div class="skill-expand" onclick="toggleSkill('s10');event.stopPropagation()">▾ 展开步骤</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 吃的好 ── -->
+    <div class="branch-col">
+      <div class="badge" style="color:var(--health)">吃的好</div>
+      <div class="skill-chain">
+        <!-- Skill 8 -->
+        <div class="skill-node" ondblclick="toggleSkill('s8')" onclick="editNode(this)">
+          <div class="skill-num">SKILL 8</div>
+          <div class="skill-title" data-field="title" style="color:var(--health)">饮食计划生成与修改</div>
+          <div class="skill-steps collapsed" id="s8">
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">了解精好目标 · 用户有制定饮食计划需求</div>
+              <div class="step-tags"><span class="tag-tool">mini app - get_nutrition_records</span><span class="tag-tool">get_diet_plan</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">按目标生成每日计划 · 支持 Daily / Weekly 视图</div>
+              <div class="step-tags"><span class="tag-card">DietPlanCard</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">修改计划 · 生成 → 按顺序处理</div>
+              <div class="step-tags"><span class="tag-tool">update_diet_plan</span><span class="tag-tool">modify_mini_app_data</span></div>
+            </div>
+          </div>
+          <div class="skill-expand" onclick="toggleSkill('s8');event.stopPropagation()">▾ 展开步骤</div>
+        </div>
+
+        <div class="arrow"><div class="line"></div><div class="head"></div></div>
+
+        <!-- Skill 9 -->
+        <div class="skill-node" ondblclick="toggleSkill('s9')" onclick="editNode(this)">
+          <div class="skill-num">SKILL 9</div>
+          <div class="skill-title" data-field="title" style="color:var(--health)">饮食记录 & 状态诊断</div>
+          <div class="skill-steps collapsed" id="s9">
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">每次用餐后同步记录 · 拍照识别或文字输入</div>
+              <div class="step-tags"><span class="tag-tool">log_nutrition_intake</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">分析记录 · 计算热量 / 营养素 · 偏差诊断</div>
+              <div class="step-tags"><span class="tag-card">营养报告卡片</span></div>
+            </div>
+            <div class="step" onclick="editStep(this);event.stopPropagation()">
+              <div class="step-text" data-field="text">优化建议 · 修正计划 · 更新状态</div>
+              <div class="step-tags"><span class="tag-tool">modify_mini_app_data</span></div>
+            </div>
+          </div>
+          <div class="skill-expand" onclick="toggleSkill('s9');event.stopPropagation()">▾ 展开步骤</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end branches -->
+
+  <!-- MERGE -->
+  <div class="h-merge" style="max-width:1180px">
+    <svg><line x1="12%" y1="0" x2="12%" y2="22" stroke="#272738" stroke-width="1.5"/>
+    <line x1="37.5%" y1="0" x2="37.5%" y2="22" stroke="#272738" stroke-width="1.5"/>
+    <line x1="63%" y1="0" x2="63%" y2="22" stroke="#272738" stroke-width="1.5"/>
+    <line x1="88%" y1="0" x2="88%" y2="22" stroke="#272738" stroke-width="1.5"/>
+    <line x1="12%" y1="22" x2="88%" y2="22" stroke="#272738" stroke-width="1.5"/>
+    <line x1="50%" y1="22" x2="50%" y2="44" stroke="#272738" stroke-width="1.5"/>
+    <polygon points="50%,44 calc(50% - 4),38 calc(50% + 4),38" fill="#32324a"/>
+    </svg>
+  </div>
+
+  <!-- SKILL 11 FEEDBACK -->
+  <div style="display:flex;flex-direction:column;align-items:center">
+    <div class="badge">Skill 11 · 收尾节点</div>
+    <div class="node node-feedback" onclick="editNode(this)">
+      <div class="node-icon">⭐</div>
+      <div class="node-title" data-field="title">用餐反馈 & 智能学习</div>
+      <div class="node-sub" data-field="sub">任意用餐完成后触发 · 轻量化不超过 2 步</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;text-align:left">
+        <div class="step" onclick="editStep(this);event.stopPropagation()">
+          <div class="step-text" data-field="text">收集评价：1-5 星 + 具体反馈</div>
+          <div class="step-tags"><span class="tag-tool">retrieve_memory</span><span class="tag-tool">create_mini_app</span></div>
+        </div>
+        <div class="step" onclick="editStep(this);event.stopPropagation()">
+          <div class="step-text" data-field="text">精数据写回 · 正/负向反馈强化偏好权重</div>
+          <div class="step-tags"><span class="tag-tool">modify_mini_app</span><span class="tag-tool">modify_mini_app_data</span></div>
+        </div>
+        <div class="step" onclick="editStep(this);event.stopPropagation()">
+          <div class="step-text" data-field="text">更新数据对象 · 上限接化 / 功效记录</div>
+          <div class="step-tags"></div>
+        </div>
+        <div class="step" onclick="editStep(this);event.stopPropagation()">
+          <div class="step-text" data-field="text">智能学习 · 趋势变化时主动推送优化建议</div>
+          <div class="step-tags"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow"><div class="line"></div><div class="head"></div></div>
+
+  <!-- END -->
+  <div style="display:flex;flex-direction:column;align-items:center">
+    <div class="node node-end" onclick="editNode(this)">
+      <div class="node-icon">🔄</div>
+      <div class="node-title" data-field="title">档案更新完成 · 下次推荐更精准</div>
+      <div class="node-sub" data-field="sub">Skill 1 偏好权重更新 · 数据飞轮持续运转</div>
+    </div>
+  </div>
+
+</div><!-- end roadmap -->
+</div><!-- end canvas -->
+
+<!-- EDIT POPOVER -->
+<div class="popover" id="popover">
+  <div class="pop-label" id="popLabel">编辑节点</div>
+  <input  class="pop-field" id="popTitle" placeholder="标题..." style="height:36px;resize:none;">
+  <textarea class="pop-field" id="popSub" placeholder="说明..." rows="3" id="popSub"></textarea>
+  <div class="pop-actions">
+    <button class="btn" onclick="closePop()">取消</button>
+    <button class="btn btn-save" onclick="applyPop()">应用</button>
+  </div>
+</div>
+
+<!-- STEP POPOVER -->
+<div class="popover" id="stepPop">
+  <div class="pop-label">编辑步骤</div>
+  <textarea class="pop-field" id="stepText" placeholder="步骤内容..." rows="3"></textarea>
+  <div class="pop-actions">
+    <button class="btn" onclick="closeStepPop()">取消</button>
+    <button class="btn btn-save" onclick="applyStepPop()">应用</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ 已保存到本地</div>
+
+<script>
+const STORE = 'macaron_roadmap_v2';
+let curNode = null, curStep = null;
+let allOpen = false;
+
+// ── PERSIST ──────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORE) || '{}');
+    Object.entries(d).forEach(([k, v]) => {
+      const el = document.querySelector(`[data-id="${k}"]`);
+      if (el) el.textContent = v;
+    });
+    // restore expanded state
+    const exp = JSON.parse(localStorage.getItem(STORE + '_exp') || '[]');
+    exp.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('collapsed');
+    });
+  } catch(e) {}
+  // assign data-id to every editable
+  let i = 0;
+  document.querySelectorAll('[data-field]').forEach(el => {
+    if (!el.dataset.id) el.dataset.id = 'f' + (i++);
+  });
+});
+
+function saveAll() {
+  const d = {};
+  document.querySelectorAll('[data-field]').forEach(el => { d[el.dataset.id] = el.textContent; });
+  localStorage.setItem(STORE, JSON.stringify(d));
+  const exp = [...document.querySelectorAll('.skill-steps:not(.collapsed)')].map(el => el.id).filter(Boolean);
+  localStorage.setItem(STORE + '_exp', JSON.stringify(exp));
+  const b = document.getElementById('savedBadge');
+  b.classList.add('show'); setTimeout(() => b.classList.remove('show'), 2000);
+  showToast('✓ 已保存到本地');
+}
+
+// ── TOGGLE ────────────────────────────────────────────────────────────────────
+function toggleSkill(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.toggle('collapsed');
+  // update expand button text
+  const btn = el.parentElement.querySelector('.skill-expand');
+  if (btn) btn.textContent = el.classList.contains('collapsed') ? '▾ 展开步骤' : '▴ 收起步骤';
+}
+
+function toggleAll() {
+  allOpen = !allOpen;
+  document.querySelectorAll('.skill-steps').forEach(el => {
+    el.classList.toggle('collapsed', !allOpen);
+    const btn = el.parentElement.querySelector('.skill-expand');
+    if (btn) btn.textContent = allOpen ? '▴ 收起步骤' : '▾ 展开步骤';
+  });
+}
+
+// ── NODE EDIT ─────────────────────────────────────────────────────────────────
+function editNode(el) {
+  closeStepPop();
+  curNode = el;
+  const titleEl = el.querySelector('[data-field="title"]');
+  const subEl   = el.querySelector('[data-field="sub"]');
+  document.getElementById('popTitle').value = titleEl ? titleEl.textContent : '';
+  document.getElementById('popSub').value   = subEl   ? subEl.textContent   : '';
+  document.getElementById('popLabel').textContent = '✏️ ' + (titleEl ? titleEl.textContent.slice(0,16) : '编辑节点');
+  showPopAt(document.getElementById('popover'), el);
+}
+function applyPop() {
+  if (!curNode) return;
+  const t = curNode.querySelector('[data-field="title"]');
+  const s = curNode.querySelector('[data-field="sub"]');
+  if (t) t.textContent = document.getElementById('popTitle').value;
+  if (s) s.textContent = document.getElementById('popSub').value;
+  closePop();
+}
+function closePop() { document.getElementById('popover').classList.remove('open'); curNode = null; }
+
+// ── STEP EDIT ─────────────────────────────────────────────────────────────────
+function editStep(el) {
+  closePop();
+  curStep = el;
+  const t = el.querySelector('[data-field="text"]');
+  document.getElementById('stepText').value = t ? t.textContent : '';
+  showPopAt(document.getElementById('stepPop'), el);
+}
+function applyStepPop() {
+  if (!curStep) return;
+  const t = curStep.querySelector('[data-field="text"]');
+  if (t) t.textContent = document.getElementById('stepText').value;
+  closeStepPop();
+}
+function closeStepPop() { document.getElementById('stepPop').classList.remove('open'); curStep = null; }
+
+// ── POPOVER POSITION ──────────────────────────────────────────────────────────
+function showPopAt(pop, anchor) {
+  pop.classList.add('open');
+  const r = anchor.getBoundingClientRect();
+  let top  = r.bottom + 8;
+  let left = r.left + r.width / 2 - 145;
+  left = Math.max(8, Math.min(left, window.innerWidth - 308));
+  if (top + 240 > window.innerHeight) top = Math.max(8, r.top - 250);
+  pop.style.top  = top  + 'px';
+  pop.style.left = left + 'px';
+}
+
+// close on outside click
+document.addEventListener('click', e => {
+  const pop  = document.getElementById('popover');
+  const spop = document.getElementById('stepPop');
+  if (!pop.contains(e.target)  && !e.target.closest('.node') && !e.target.closest('.skill-node')) closePop();
+  if (!spop.contains(e.target) && !e.target.closest('.step')) closeStepPop();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closePop(); closeStepPop(); }
+  if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); saveAll(); }
+});
+
+// ── EXPORT HTML ───────────────────────────────────────────────────────────────
+function exportHTML() {
+  // 1. clone the whole document
+  const clone = document.documentElement.cloneNode(true);
+
+  // 2. write current text content into the clone's data-field elements
+  document.querySelectorAll('[data-field]').forEach(el => {
+    const id = el.dataset.id;
+    if (!id) return;
+    const target = clone.querySelector(`[data-id="${id}"]`);
+    if (target) target.textContent = el.textContent;
+  });
+
+  // 3. write expanded/collapsed state
+  document.querySelectorAll('.skill-steps').forEach(el => {
+    const cloneEl = clone.getElementById(el.id);
+    if (!cloneEl) return;
+    if (el.classList.contains('collapsed')) {
+      cloneEl.classList.add('collapsed');
+    } else {
+      cloneEl.classList.remove('collapsed');
+    }
+  });
+
+  // 4. strip the popover open states (clean export)
+  clone.querySelectorAll('.popover').forEach(p => p.classList.remove('open'));
+  clone.querySelectorAll('.edit-active').forEach(p => p.classList.remove('edit-active'));
+
+  // 5. serialize and download
+  const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'macaron-roadmap-' + new Date().toISOString().slice(0,10) + '.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('✓ HTML 已导出到本地');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>
